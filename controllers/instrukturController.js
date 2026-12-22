@@ -1,4 +1,5 @@
 const Instruktur = require("../models/instruktur");
+const Kursus = require("../models/kursus");
 
 exports.getAllInstruktur = async (req, res, next) => {
   try {
@@ -63,6 +64,15 @@ exports.updateInstruktur = async (req, res, next) => {
 
 exports.deleteInstruktur = async (req, res, next) => {
   try {
+    const dipakai = await Kursus.countDocuments({ instrukturId: req.params.id });
+    if (dipakai > 0) {
+      return res.status(409).json({
+        status: "error",
+        message: "Instruktur masih dipakai oleh kursus aktif",
+        data: null,
+      });
+    }
+
     const data = await Instruktur.findByIdAndDelete(req.params.id);
     if (!data) {
       return res.status(404).json({
